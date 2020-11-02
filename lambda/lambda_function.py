@@ -16,6 +16,9 @@ from ask_sdk_core.handler_input import HandlerInput
 
 from ask_sdk_model import Response
 
+from constants import RESPONSE_STATUS_CODES
+
+
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
@@ -58,7 +61,9 @@ class OncallIntentHandler(AbstractRequestHandler):
 
 
 class WhoAmIIntentHandler(AbstractRequestHandler):
-    """Handler for Hello World Intent."""
+    """
+    Query PagerDuty to see who you are logged in as
+    """
     def can_handle(self, handler_input):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("WhoAmIIntent")(handler_input)
@@ -72,8 +77,8 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
         
         resp = requests.get("https://api.pagerduty.com/users/me", headers=headers)
         
-        if resp.status_code != 200:
-            speak_output = "Unable to query PagerDuty"
+        if resp.status_code != requests.codes.ok:
+            speak_output = RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time")
             
             return (
                 handler_input.response_builder
@@ -87,7 +92,6 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
         return (
             handler_input.response_builder
                 .speak(speak_output)
-                # .ask("add a reprompt if you want to keep the session open for the user to respond")
                 .response
         )
 
