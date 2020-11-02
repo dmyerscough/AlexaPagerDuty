@@ -1,0 +1,43 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "pager duty",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "WhoAmIIntent",
+          "slots": [],
+          "samples": [
+            "who is logged in",
+            "say who am I",
+            "Who am I"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "OncallIntent",
+          "slots": [],
+          "samples": [
+            "When am I oncall"
+          ]
+        }
+      ],
+      "types": []
+    }
+  },
+  "version": "7"
+}
