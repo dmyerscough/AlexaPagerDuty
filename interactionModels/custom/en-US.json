@@ -34,10 +34,20 @@
           "samples": [
             "When am I oncall"
           ]
+        },
+        {
+          "name": "WhatTeamsAmIOnIntent",
+          "slots": [],
+          "samples": [
+            "What team am I assigned to",
+            "What teams am I assigned to",
+            "What team am I on",
+            "What teams am I on"
+          ]
         }
       ],
       "types": []
     }
   },
-  "version": "7"
+  "version": "10"
 }
