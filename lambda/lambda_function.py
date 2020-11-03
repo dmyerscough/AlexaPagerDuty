@@ -42,24 +42,6 @@ class LaunchRequestHandler(AbstractRequestHandler):
         )
 
 
-class OncallIntentHandler(AbstractRequestHandler):
-    """Handler for Oncall Intent."""
-    def can_handle(self, handler_input):
-        # type: (HandlerInput) -> bool
-        return ask_utils.is_intent_name("OncallIntent")(handler_input)
-
-    def handle(self, handler_input):
-        # type: (HandlerInput) -> Response
-        speak_output = "Hello World!"
-
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                # .ask("add a reprompt if you want to keep the session open for the user to respond")
-                .response
-        )
-
-
 class WhoAmIIntentHandler(AbstractRequestHandler):
     """
     Query PagerDuty to see who you are logged in as
@@ -88,6 +70,55 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
             )
         
         speak_output = resp.json().get("user", {}).get("name", "Unable to get name")
+        
+        return (
+            handler_input.response_builder
+                .speak(speak_output)
+                .response
+        )
+
+
+class WhatTeamsAmIOnHandler(AbstractRequestHandler):
+    """
+    List all the teams you are apart of
+    """
+    def can_handle(self, handler_input):
+        # type: (HandlerInput) -> bool
+        return ask_utils.is_intent_name("WhatTeamsAmIOnIntent")(handler_input)
+
+    def handle(self, handler_input):
+        # type: (HandlerInput) -> Response
+        headers = {
+            "Accept": "application/vnd.pagerduty+json;version=2",
+            "Authorization": "Bearer " + handler_input.request_envelope.context.system.user.access_token,
+        }
+        
+        resp = requests.get("https://api.pagerduty.com/users/me", headers=headers)
+        
+        if resp.status_code != requests.codes.ok:
+            speak_output = RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time")
+            
+            return (
+                handler_input.response_builder
+                    .speak(speak_output)
+                    .response
+            )
+            
+        team_ids = [team_id["id"] for team_id in resp.json().get("user").get("teams", [])]
+        team_names = []
+        
+        if len(team_ids) == 0:
+            speak_output = "You are not assigned to any teams"
+        else:
+            speak_output = "You are part of the "
+        
+        # Create an async request to get all team names
+        for team_id in team_ids:
+            resp = requests.get(f"https://api.pagerduty.com/teams/{team_id}", headers=headers)
+            team_names.append(resp.json().get("team", {}).get("name"))
+        
+        
+        speak_output += ", ".join(team_names) + (" teams" if len(team_ids) > 1 else " team")
         
         return (
             handler_input.response_builder
@@ -201,7 +232,7 @@ sb = SkillBuilder()
 sb.add_request_handler(LaunchRequestHandler())
 sb.add_request_handler(WhoAmIIntentHandler())
 
-sb.add_request_handler(OncallIntentHandler())
+sb.add_request_handler(WhatTeamsAmIOnHandler())
 
 sb.add_request_handler(HelpIntentHandler())
 sb.add_request_handler(CancelOrStopIntentHandler())
