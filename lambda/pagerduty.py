@@ -2,16 +2,18 @@
 
 import concurrent.futures
 from datetime import datetime, timedelta
-from typing import Any, Dict, List
+from typing import Any, Dict
 from urllib.parse import urljoin
 
 import requests
 from constants import RESPONSE_STATUS_CODES
+from exceptions import InvalidResponse
 
 
 class PagerDuty(object):
 
     PAGERDUTY_API_ENDPOINT = "https://api.pagerduty.com"
+    PAGINATION_LIMIT = 100
 
     def __init__(self, oauth_token):
         self.oauth_token = oauth_token
@@ -26,14 +28,16 @@ class PagerDuty(object):
             "Authorization": "Bearer " + self.oauth_token,
         }
 
-        _params = {}
+        _params = {
+            "limit": self.PAGINATION_LIMIT,
+        }
 
         req = requests.Session()
 
         if headers is not None:
             _headers.update(headers)
 
-        if params is not None:
+        if params:
             _params.update(params)
 
         resp = req.request(
@@ -45,66 +49,52 @@ class PagerDuty(object):
         )
 
         if resp.status_code != requests.codes.ok:
-            return {"error": RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time")}
+            raise InvalidResponse(RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time"))
 
         return resp.json()
-
-    def _has_errors(self, response):
-        # type: () -> bool
-        if "error" in response:
-            return True
-        return False
 
     def _get_user_details(self):
         # type: () -> Dict
         """
         Return the users profile
         """
-        resp = self._request(endpoint="users/me")
-
-        return resp.get("user", {}) if not self._has_errors(response=resp) else resp
+        return self._request(endpoint="users/me").get("user", {})
 
     def _get_user_id(self):
-        # type: () -> Dict
+        # type: () -> str
         """
         Return the users ID
         """
-        resp = self._get_user_details()
-
-        return resp.get("id") if not self._has_errors(response=resp) else resp
+        return self._get_user_details().get("id")
 
     def whoami(self):
         # type: () -> str
         """
         Query the users name
         """
-        resp = self._request(endpoint="users/me")
-
-        return resp.get("user", {}).get("name") if not self._has_errors(response=resp) else resp
+        return self._request(endpoint="users/me").get("user", {}).get("name")
 
     def team(self, team_id):
         # type: (str) -> str
         """
         Return the team name
         """
-        resp = self._request(endpoint=f"teams/{team_id}")
-        return resp.get("team", {}).get("name") if not self._has_errors(response=resp) else resp
+        return self._request(endpoint=f"teams/{team_id}").get("team", {}).get("name")
 
     def teams(self):
-        # type: () -> List
+        # type: () -> Dict
         """
         Return the list of teams the user is on
         """
-        team_names = set()
+        team_names = {}
 
         team_ids = [team_id["id"] for team_id in self._get_user_details().get("teams", [])]
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             query_team_names = {executor.submit(self.team, team_id): team_id for team_id in team_ids}
 
-            # TODO(damian): Catch any exceptions thrown during the PagerDuty query
             for team in concurrent.futures.as_completed(query_team_names):
-                team_names.add(team.result())
+                team_names.update({team.result(): query_team_names[team]})
 
         return team_names
 
@@ -120,12 +110,7 @@ class PagerDuty(object):
             "until": (datetime.now() + timedelta(days=90)).strftime('%Y-%m-%d')  # Look forward three months from today
         }
 
-        oncall_schedule = self._request(endpoint="oncalls", params=params)
-
-        if self._has_errors(oncall_schedule):
-            return oncall_schedule
-
-        for oncall in oncall_schedule.get("oncalls"):
+        for oncall in self._request(endpoint="oncalls", params=params).get("oncalls"):
             if oncall.get("schedule") and oncall.get("start") and oncall.get("end"):
                 summary = oncall.get("schedule").get("summary")
 
@@ -134,3 +119,20 @@ class PagerDuty(object):
 
                 return {"summary": summary, "start": oncall_start, "end": oncall_end}
         return {}
+
+    def list_teams(self):
+        # type: () -> Dict
+        teams = {}
+
+        resp = self._request(endpoint="/teams")
+
+        teams.update({team["summary"]: team["id"] for team in resp.get("teams")})
+
+        idx = 1
+        while resp.get("more"):
+            resp = self._request(endpoint="/teams", params={"offset": idx * self.PAGINATION_LIMIT})
+            idx += 1
+
+            teams.update({team["summary"]: team["id"] for team in resp.get("teams")})
+
+        return teams

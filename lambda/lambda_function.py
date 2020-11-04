@@ -55,17 +55,15 @@ class WhatTeamsAmIOnHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
         teams = pyduty.teams()
-        team_names = []
 
-        if "error" in teams:
-            return handler_input.response_builder.speak(teams["error"]).response
+        team_names = []
 
         if len(teams) == 0:
             speak_output = "You are not assigned to any teams"
         else:
             speak_output = "You are part of the "
 
-        for team_name in teams:
+        for team_name in teams.keys():
             team_names.append(team_name)
 
         speak_output += ", ".join(team_names) + (" teams" if len(teams) > 1 else " team")
@@ -104,7 +102,7 @@ class HelpIntentHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> Response
         intents = [
             "Who am I?",
-            "When am I next oncall?",
+            "When am I next on-call?",
             "What teams am I on?"
         ]
         speak_output = "You can say: " + ", ".join(intents)
