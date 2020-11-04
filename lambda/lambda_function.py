@@ -1,23 +1,14 @@
 # -*- coding: utf-8 -*-
 
-# This sample demonstrates handling intents from an Alexa skill using the Alexa Skills Kit SDK for Python.
-# Please visit https://alexa.design/cookbook for additional examples on implementing slots, dialog management,
-# session persistence, api calls, and more.
-# This sample is built using the handler classes approach in skill builder.
 import logging
+
 import ask_sdk_core.utils as ask_utils
-
-import requests
-
-from ask_sdk_core.skill_builder import SkillBuilder
-from ask_sdk_core.dispatch_components import AbstractRequestHandler
-from ask_sdk_core.dispatch_components import AbstractExceptionHandler
+from ask_sdk_core.dispatch_components import (AbstractExceptionHandler,
+                                              AbstractRequestHandler)
 from ask_sdk_core.handler_input import HandlerInput
-
+from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_model import Response
-
-from constants import RESPONSE_STATUS_CODES
-
+from pagerduty import PagerDuty
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -27,24 +18,18 @@ class LaunchRequestHandler(AbstractRequestHandler):
     """Handler for Skill Launch."""
     def can_handle(self, handler_input):
         # type: (HandlerInput) -> bool
-
         return ask_utils.is_request_type("LaunchRequest")(handler_input)
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        speak_output = "Welcome, you can say Who am I or Help. Which would you like to try?"
+        speak_output = "Welcome to PagerDuty, you can say help for a list of comands"
 
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .ask(speak_output)
-                .response
-        )
+        return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
 
 class WhoAmIIntentHandler(AbstractRequestHandler):
     """
-    Query PagerDuty to see who you are logged in as
+    Return the user who is logged in
     """
     def can_handle(self, handler_input):
         # type: (HandlerInput) -> bool
@@ -52,30 +37,10 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        headers = {
-            "Accept": "application/vnd.pagerduty+json;version=2",
-            "Authorization": "Bearer " + handler_input.request_envelope.context.system.user.access_token,
-        }
-        
-        resp = requests.get("https://api.pagerduty.com/users/me", headers=headers)
-        
-        if resp.status_code != requests.codes.ok:
-            speak_output = RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time")
-            
-            return (
-                handler_input.response_builder
-                    .speak(speak_output)
-                    # .ask("add a reprompt if you want to keep the session open for the user to respond")
-                    .response
-            )
-        
-        speak_output = resp.json().get("user", {}).get("name", "Unable to get name")
-        
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .response
-        )
+        pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
+        speak_output = pyduty.whoami()
+
+        return handler_input.response_builder.speak(speak_output).response
 
 
 class WhatTeamsAmIOnHandler(AbstractRequestHandler):
@@ -88,43 +53,43 @@ class WhatTeamsAmIOnHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        headers = {
-            "Accept": "application/vnd.pagerduty+json;version=2",
-            "Authorization": "Bearer " + handler_input.request_envelope.context.system.user.access_token,
-        }
-        
-        resp = requests.get("https://api.pagerduty.com/users/me", headers=headers)
-        
-        if resp.status_code != requests.codes.ok:
-            speak_output = RESPONSE_STATUS_CODES.get(resp.status_code, "I am unable to query PagerDuty at this time")
-            
-            return (
-                handler_input.response_builder
-                    .speak(speak_output)
-                    .response
-            )
-            
-        team_ids = [team_id["id"] for team_id in resp.json().get("user").get("teams", [])]
+        pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
+        teams = pyduty.teams()
+
         team_names = []
-        
-        if len(team_ids) == 0:
+
+        if len(teams) == 0:
             speak_output = "You are not assigned to any teams"
         else:
             speak_output = "You are part of the "
-        
-        # Create an async request to get all team names
-        for team_id in team_ids:
-            resp = requests.get(f"https://api.pagerduty.com/teams/{team_id}", headers=headers)
-            team_names.append(resp.json().get("team", {}).get("name"))
-        
-        
-        speak_output += ", ".join(team_names) + (" teams" if len(team_ids) > 1 else " team")
-        
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .response
-        )
+
+        for team_name in teams.keys():
+            team_names.append(team_name)
+
+        speak_output += ", ".join(team_names) + (" teams" if len(teams) > 1 else " team")
+
+        return handler_input.response_builder.speak(speak_output).response
+
+
+class WhenAmIOncallNextHandler(AbstractRequestHandler):
+    """
+    Get when the next user is oncall (Ignoring schedules where you are permanently oncall)
+    """
+    def can_handle(self, handler_input):
+        # type: (HandlerInput) -> bool
+        return ask_utils.is_intent_name("WhenAmIOncallNextIntent")(handler_input)
+
+    def handle(self, handler_input):
+        # type: (HandlerInput) -> Response
+        pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
+        oncall = pyduty.oncall_next()
+
+        if not oncall:
+            return handler_input.response_builder.speak("I cannot find your next on-call schedule").response
+
+        return handler_input.response_builder.speak(
+            f"You are next oncall for {oncall['summary']} on {oncall['start']} until {oncall['end']}"
+        ).response
 
 
 class HelpIntentHandler(AbstractRequestHandler):
@@ -135,14 +100,14 @@ class HelpIntentHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        speak_output = "You can say hello to me! How can I help?"
+        intents = [
+            "Who am I?",
+            "When am I next on-call?",
+            "What teams am I on?"
+        ]
+        speak_output = "You can say: " + ", ".join(intents)
 
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .ask(speak_output)
-                .response
-        )
+        return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
 
 class CancelOrStopIntentHandler(AbstractRequestHandler):
@@ -156,11 +121,7 @@ class CancelOrStopIntentHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> Response
         speak_output = "Goodbye!"
 
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .response
-        )
+        return handler_input.response_builder.speak(speak_output).response
 
 
 class SessionEndedRequestHandler(AbstractRequestHandler):
@@ -192,12 +153,7 @@ class IntentReflectorHandler(AbstractRequestHandler):
         intent_name = ask_utils.get_intent_name(handler_input)
         speak_output = "You just triggered " + intent_name + "."
 
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                # .ask("add a reprompt if you want to keep the session open for the user to respond")
-                .response
-        )
+        return handler_input.response_builder.speak(speak_output).response
 
 
 class CatchAllExceptionHandler(AbstractExceptionHandler):
@@ -215,12 +171,7 @@ class CatchAllExceptionHandler(AbstractExceptionHandler):
 
         speak_output = "Sorry, I had trouble doing what you asked. Please try again."
 
-        return (
-            handler_input.response_builder
-                .speak(speak_output)
-                .ask(speak_output)
-                .response
-        )
+        return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
 # The SkillBuilder object acts as the entry point for your skill, routing all request and response
 # payloads to the handlers above. Make sure any new handlers or interceptors you've
@@ -233,11 +184,12 @@ sb.add_request_handler(LaunchRequestHandler())
 sb.add_request_handler(WhoAmIIntentHandler())
 
 sb.add_request_handler(WhatTeamsAmIOnHandler())
+sb.add_request_handler(WhenAmIOncallNextHandler())
 
 sb.add_request_handler(HelpIntentHandler())
 sb.add_request_handler(CancelOrStopIntentHandler())
 sb.add_request_handler(SessionEndedRequestHandler())
-sb.add_request_handler(IntentReflectorHandler()) # make sure IntentReflectorHandler is last so it doesn't override your custom intent handlers
+sb.add_request_handler(IntentReflectorHandler())  # make sure IntentReflectorHandler is last so it doesn't override your custom intent handlers
 
 sb.add_exception_handler(CatchAllExceptionHandler())
 
