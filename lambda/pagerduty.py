@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import concurrent.futures
+import json
 from datetime import datetime, timedelta
 from typing import Any, Dict
 from urllib.parse import urljoin
@@ -18,7 +19,7 @@ class PagerDuty(object):
     def __init__(self, oauth_token):
         self.oauth_token = oauth_token
 
-    def _request(self, endpoint, method="GET", headers=None, params=None):
+    def _request(self, endpoint, method="GET", headers=None, params=None, data=None):
         # type: (str, str, Any, Any) -> Dict
         """
         Query PagerDuty
@@ -26,11 +27,15 @@ class PagerDuty(object):
         _headers = {
             "Accept": "application/vnd.pagerduty+json;version=2",
             "Authorization": "Bearer " + self.oauth_token,
+            "Content-Type": "application/json",
         }
 
         _params = {
             "limit": self.PAGINATION_LIMIT,
         }
+
+        if data is None:
+            data = {}
 
         req = requests.Session()
 
@@ -43,6 +48,7 @@ class PagerDuty(object):
         resp = req.request(
             method=method,
             url=urljoin(self.PAGERDUTY_API_ENDPOINT, endpoint),
+            data=data,
             params=_params,
             headers=_headers,
             timeout=5,
@@ -136,3 +142,37 @@ class PagerDuty(object):
             teams.update({team["summary"]: team["id"] for team in resp.get("teams")})
 
         return teams
+
+    def acknowledge_incident(self, incident_id):
+        # type: (str) -> bool
+        payload = {"incident": {"type": "incident_reference", "status": "acknowledged"}}
+
+        resp = self._request(endpoint=f"incidents/{incident_id}", method="PUT", data=json.dumps(payload))
+
+        print(resp)
+
+    def acknowledge_incidents(self):
+        # type: () -> bool
+        incidents = []
+
+        params = {"statuses[]": "triggered", "user_ids[]": self._get_user_id()}
+
+        resp = self._request(endpoint="incidents", params=params)
+
+        incidents = [incident["id"] for incident in resp.get("incidents")]
+
+        idx = 1
+        while resp.get("more"):
+            resp = self._request(endpoint="incidents", params={"offset": idx * self.PAGINATION_LIMIT})
+            idx += 1
+
+            incidents += [incident["id"] for incident in resp.get("incidents")]
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            ack_alerts = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents}
+
+            # Check for errors to see if we could not ack an incident
+            for _ in concurrent.futures.as_completed(ack_alerts):
+                pass
+
+        return True
