@@ -58,6 +58,7 @@
           "name": "AcknowledgeAllIncidentsIntent",
           "slots": [],
           "samples": [
+            "Acknowledge all my incidents",
             "Acknowledge all my alerts",
             "Ack my alerts",
             "Acknowledge all alerts assigned to me",
@@ -72,5 +73,5 @@
       "types": []
     }
   },
-  "version": "15"
+  "version": "16"
 }
