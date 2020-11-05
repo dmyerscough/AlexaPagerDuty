@@ -3,13 +3,16 @@
     "publishingInformation": {
       "locales": {
         "en-US": {
-          "summary": "Sample Short Description",
+          "summary": "PagerDuty integration",
           "examplePhrases": [
-            "Alexa open hello world",
-            "hello",
-            "help"
+            "Alexa open pager duty",
+            "When am I oncall next?",
+            "What teams am I on?"
           ],
-          "keywords": [],
+          "keywords": [
+            "PagerDuty",
+            "On-call"
+          ],
           "name": "PagerDuty",
           "description": "PagerDuty is the leading digital operations management platform for businesses. Through its SaaS-based platform, PagerDuty empowers developers, DevOps, IT operations, and business leaders to prevent and resolve business-impacting incidents for exceptional customer experience. More than 8,000 small, mid-size, and enterprise global customers such as Comcast, Lululemon, Slack, IBM and Panasonic use and trust PagerDuty to maximize their time and increase their business response and efficiency. When revenue and brand reputation depends on customer satisfaction, PagerDuty arms businesses with the insight to proactively manage incidents and events that may impact customers across their IT environment. Headquartered in San Francisco, the company was recently listed in the 2016 Deloitte Technology Fast 500, Inc. 500 and Forbes Cloud 100 lists.",
           "smallIconUri": "file://assets/images/en-US_smallIconUri.png",
@@ -20,7 +23,7 @@
         "isActive": false
       },
       "isAvailableWorldwide": false,
-      "testingInstructions": "Sample Testing Instructions.",
+      "testingInstructions": "You will need a PagerDuty account.",
       "category": "ORGANIZERS_AND_ASSISTANTS",
       "distributionMode": "PRIVATE",
       "distributionCountries": [
@@ -57,6 +60,7 @@
       "allowsPurchases": false,
       "locales": {
         "en-US": {
+          "termsOfUseUrl": "https://www.pagerduty.com/terms-of-service/",
           "privacyPolicyUrl": "https://www.pagerduty.com/privacy-policy/"
         }
       },

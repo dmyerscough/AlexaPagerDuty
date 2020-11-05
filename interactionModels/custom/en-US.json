@@ -46,10 +46,31 @@
             "What team am I on",
             "What teams am I on"
           ]
+        },
+        {
+          "name": "CreateIncidentIntent",
+          "slots": [],
+          "samples": [
+            "Create an incident"
+          ]
+        },
+        {
+          "name": "AcknowledgeAllIncidentsIntent",
+          "slots": [],
+          "samples": [
+            "Acknowledge all my alerts",
+            "Ack my alerts",
+            "Acknowledge all alerts assigned to me",
+            "Ack all alerts assigned to me",
+            "Acknowledge my incidents",
+            "Ack my incidents",
+            "Acknowledge all incidents assigned to me",
+            "Ack all incidents assigned to me"
+          ]
         }
       ],
       "types": []
     }
   },
-  "version": "13"
+  "version": "15"
 }
