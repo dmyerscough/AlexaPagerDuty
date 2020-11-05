@@ -92,6 +92,26 @@ class WhenAmIOncallNextHandler(AbstractRequestHandler):
         ).response
 
 
+class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
+    """
+    Acknowledge all incidents assigned to the user
+    """
+    def can_handle(self, handler_input):
+        # type: (HandlerInput) -> bool
+        return ask_utils.is_intent_name("AcknowledgeAllIncidentsIntent")(handler_input)
+
+    def handle(self, handler_input):
+        # type: (HandlerInput) -> Response
+        pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
+        acknowledged = pyduty.acknowledge_incidents()
+
+        if acknowledged:
+            speak_output = "I have acknowledged all incidents assigned to you"
+        else:
+            speak_output = "I was unable to acknowledge all incidents assigned to you"
+
+        return handler_input.response_builder.speak(speak_output).response
+
 class HelpIntentHandler(AbstractRequestHandler):
     """Handler for Help Intent."""
     def can_handle(self, handler_input):
@@ -185,6 +205,8 @@ sb.add_request_handler(WhoAmIIntentHandler())
 
 sb.add_request_handler(WhatTeamsAmIOnHandler())
 sb.add_request_handler(WhenAmIOncallNextHandler())
+
+sb.add_request_handler(AcknowledgeAllIncidentsIntentHandler())
 
 sb.add_request_handler(HelpIntentHandler())
 sb.add_request_handler(CancelOrStopIntentHandler())
