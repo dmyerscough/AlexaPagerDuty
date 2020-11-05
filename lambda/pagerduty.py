@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 import requests
 from constants import RESPONSE_STATUS_CODES
 from exceptions import InvalidResponse
+from retry import retry
 
 
 class PagerDuty(object):
@@ -19,6 +20,7 @@ class PagerDuty(object):
     def __init__(self, oauth_token):
         self.oauth_token = oauth_token
 
+    @retry(InvalidResponse, tries=3, jitter=(0, 3))
     def _request(self, endpoint, method="GET", headers=None, params=None, data=None):
         # type: (str, str, Any, Any) -> Dict
         """

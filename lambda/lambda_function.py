@@ -8,6 +8,7 @@ from ask_sdk_core.dispatch_components import (AbstractExceptionHandler,
 from ask_sdk_core.handler_input import HandlerInput
 from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_model import Response
+from exceptions import InvalidResponse
 from pagerduty import PagerDuty
 
 logger = logging.getLogger(__name__)
@@ -38,7 +39,11 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
-        speak_output = pyduty.whoami()
+
+        try:
+            speak_output = pyduty.whoami()
+        except InvalidResponse as err:
+            speak_output = err
 
         return handler_input.response_builder.speak(speak_output).response
 
@@ -54,7 +59,11 @@ class WhatTeamsAmIOnHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
-        teams = pyduty.teams()
+
+        try:
+            teams = pyduty.teams()
+        except InvalidResponse as err:
+            return handler_input.response_builder.speak(err).response
 
         team_names = []
 
@@ -82,7 +91,11 @@ class WhenAmIOncallNextHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
-        oncall = pyduty.oncall_next()
+
+        try:
+            oncall = pyduty.oncall_next()
+        except InvalidResponse as err:
+            return handler_input.response_builder.speak(err).response
 
         if not oncall:
             return handler_input.response_builder.speak("I cannot find your next on-call schedule").response
@@ -103,7 +116,11 @@ class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
-        acknowledged = pyduty.acknowledge_incidents()
+
+        try:
+            acknowledged = pyduty.acknowledge_incidents()
+        except InvalidResponse as err:
+            return handler_input.response_builder.speak(err).response
 
         if acknowledged:
             speak_output = "I have acknowledged all incidents assigned to you"
@@ -111,6 +128,7 @@ class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
             speak_output = "I was unable to acknowledge all incidents assigned to you"
 
         return handler_input.response_builder.speak(speak_output).response
+
 
 class HelpIntentHandler(AbstractRequestHandler):
     """Handler for Help Intent."""
