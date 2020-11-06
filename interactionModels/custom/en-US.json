@@ -68,10 +68,22 @@
             "Acknowledge all incidents assigned to me",
             "Ack all incidents assigned to me"
           ]
+        },
+        {
+          "name": "ListAllIncidentsIntent",
+          "slots": [],
+          "samples": [
+            "my incidents",
+            "my alerts",
+            "What are my open alerts",
+            "What are my open incidents",
+            "What incidents are assigned to me",
+            "Whats alerts are assigned to me"
+          ]
         }
       ],
       "types": []
     }
   },
-  "version": "16"
+  "version": "18"
 }

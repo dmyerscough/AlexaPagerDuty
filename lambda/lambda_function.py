@@ -130,6 +130,31 @@ class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
         return handler_input.response_builder.speak(speak_output).response
 
 
+class ListAllIncidentsIntentHandler(AbstractRequestHandler):
+    """
+    List all incidents assigned to the user
+    """
+    def can_handle(self, handler_input):
+        # type: (HandlerInput) -> bool
+        return ask_utils.is_intent_name("ListAllIncidentsIntent")(handler_input)
+
+    def handle(self, handler_input):
+        # type: (HandlerInput) -> Response
+        pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
+
+        try:
+            incidents = pyduty.triggered_incidents()
+        except InvalidResponse as err:
+            return handler_input.response_builder.speak(err).response
+
+        if incidents:
+            speak_output = "You have " + ", ".join(incidents.keys()) + " assigned to you"
+        else:
+            speak_output = "You do not have any incidents assigned to you."
+
+        return handler_input.response_builder.speak(speak_output).response
+
+
 class HelpIntentHandler(AbstractRequestHandler):
     """Handler for Help Intent."""
     def can_handle(self, handler_input):
@@ -225,6 +250,7 @@ sb.add_request_handler(WhatTeamsAmIOnHandler())
 sb.add_request_handler(WhenAmIOncallNextHandler())
 
 sb.add_request_handler(AcknowledgeAllIncidentsIntentHandler())
+sb.add_request_handler(ListAllIncidentsIntentHandler())
 
 sb.add_request_handler(HelpIntentHandler())
 sb.add_request_handler(CancelOrStopIntentHandler())
