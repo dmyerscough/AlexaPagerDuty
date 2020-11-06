@@ -5,16 +5,16 @@
         "en-US": {
           "summary": "PagerDuty integration",
           "examplePhrases": [
-            "Alexa open pager duty",
-            "When am I oncall next?",
-            "What teams am I on?"
+            "Alexa, when am I on call next with PagerDuty?",
+            "Alexa, what teams am I on in PagerDuty?",
+            "Alexa, acknowledge all incidents assigned to me in PagerDuty"
           ],
           "keywords": [
             "PagerDuty",
             "On-call"
           ],
           "name": "PagerDuty",
-          "description": "PagerDuty is the leading digital operations management platform for businesses. Through its SaaS-based platform, PagerDuty empowers developers, DevOps, IT operations, and business leaders to prevent and resolve business-impacting incidents for exceptional customer experience. More than 8,000 small, mid-size, and enterprise global customers such as Comcast, Lululemon, Slack, IBM and Panasonic use and trust PagerDuty to maximize their time and increase their business response and efficiency. When revenue and brand reputation depends on customer satisfaction, PagerDuty arms businesses with the insight to proactively manage incidents and events that may impact customers across their IT environment. Headquartered in San Francisco, the company was recently listed in the 2016 Deloitte Technology Fast 500, Inc. 500 and Forbes Cloud 100 lists.",
+          "description": "Manage key areas of your PagerDuty account when you need to, right in the moment. With the PagerDuty Alexa skill, you are never far from discovering your incidents, acknowledging them hands-free, and finding out when you\u0027re next on-call.\n\nThe current features available are learning when you are next on-call and which teams you’re on, listing all of your open incidents, and acknowledging all incidents assigned to you.",
           "smallIconUri": "file://assets/images/en-US_smallIconUri.png",
           "largeIconUri": "file://assets/images/en-US_largeIconUri.png"
         }
