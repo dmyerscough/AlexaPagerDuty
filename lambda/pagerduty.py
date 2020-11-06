@@ -145,36 +145,44 @@ class PagerDuty(object):
 
         return teams
 
-    def acknowledge_incident(self, incident_id):
-        # type: (str) -> bool
-        payload = {"incident": {"type": "incident_reference", "status": "acknowledged"}}
-
-        resp = self._request(endpoint=f"incidents/{incident_id}", method="PUT", data=json.dumps(payload))
-
-        print(resp)
-
-    def acknowledge_incidents(self):
-        # type: () -> bool
-        incidents = []
-
+    def triggered_incidents(self):
+        # type: () -> Dict
+        """
+        Return a dictionary of triggered incidents for the logged-in user
+        """
         params = {"statuses[]": "triggered", "user_ids[]": self._get_user_id()}
 
         resp = self._request(endpoint="incidents", params=params)
 
-        incidents = [incident["id"] for incident in resp.get("incidents")]
+        incidents = {incident["title"]: incident["id"] for incident in resp.get("incidents")}
 
-        idx = 1
+        idx = 1  # Iterate over incidents in batches of 100
         while resp.get("more"):
-            resp = self._request(endpoint="incidents", params={"offset": idx * self.PAGINATION_LIMIT})
+            resp = self._request(endpoint="incidents", params=params.update({"offset": idx * self.PAGINATION_LIMIT}))
             idx += 1
 
-            incidents += [incident["id"] for incident in resp.get("incidents")]
+            incidents.update({incident["title"]: incident["id"] for incident in resp.get("incidents")})
+
+        return incidents
+
+    def acknowledge_incident(self, incident_id):
+        # type: (str) -> bool
+        payload = {"incident": {"type": "incident_reference", "status": "acknowledged"}}
+
+        _ = self._request(endpoint=f"incidents/{incident_id}", method="PUT", data=json.dumps(payload))
+
+        return True
+
+    def acknowledge_incidents(self):
+        # type: () -> bool
+        incidents = self.triggered_incidents()
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-            ack_alerts = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents}
+            acked = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents.keys()}
 
-            # Check for errors to see if we could not ack an incident
-            for _ in concurrent.futures.as_completed(ack_alerts):
-                pass
-
+            for incident in concurrent.futures.as_completed(acked):
+                try:
+                    _ = incident.result()
+                except InvalidResponse:
+                    return False
         return True
