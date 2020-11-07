@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import pytest
 from mock import patch
 from pagerduty import PagerDuty
 
@@ -78,21 +79,26 @@ def test_teams(mock_user_details, mock_request):
     mock_user_details.assert_called()
 
 
+@pytest.mark.skip(reason="Test needs to be written")
 def test_oncall_next():
     pass
 
 
+@pytest.mark.skip(reason="Test needs to be written")
 def test_list_teams():
     pass
 
 
+@pytest.mark.skip(reason="Test needs to be written")
 def test_triggered_incidents():
     pass
 
 
+@pytest.mark.skip(reason="Test needs to be written")
 def test_acknowledge_incident():
     pass
 
 
+@pytest.mark.skip(reason="Test needs to be written")
 def test_acknowledge_incidents():
     pass
