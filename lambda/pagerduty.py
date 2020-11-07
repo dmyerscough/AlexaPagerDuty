@@ -122,8 +122,8 @@ class PagerDuty(object):
             if oncall.get("schedule") and oncall.get("start") and oncall.get("end"):
                 summary = oncall.get("schedule").get("summary")
 
-                oncall_start = datetime.strptime(oncall.get("start"), "%Y-%m-%dT%H:%M:%SZ").strftime("%A, %d %B, %Y")
-                oncall_end = datetime.strptime(oncall.get("end"), "%Y-%m-%dT%H:%M:%SZ").strftime("%A, %d %B, %Y")
+                oncall_start = datetime.strptime(oncall.get("start"), "%Y-%m-%dT%H:%M:%S%z").strftime("%A, %d %B, %Y")
+                oncall_end = datetime.strptime(oncall.get("end"), "%Y-%m-%dT%H:%M:%S%z").strftime("%A, %d %B, %Y")
 
                 return {"summary": summary, "start": oncall_start, "end": oncall_end}
         return {}

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import pytest
+from freezegun import freeze_time
 from mock import patch
 from pagerduty import PagerDuty
 
@@ -79,9 +80,54 @@ def test_teams(mock_user_details, mock_request):
     mock_user_details.assert_called()
 
 
-@pytest.mark.skip(reason="Test needs to be written")
-def test_oncall_next():
-    pass
+@patch("pagerduty.PagerDuty._get_user_id")
+@patch("pagerduty.PagerDuty._request")
+def test_oncall_next(mock_request, mock_get_user_id):
+    """
+
+    """
+    mock_request.return_value = {
+        "oncalls": [
+            {
+                "user": {
+                    "id": "PT23IWX",
+                    "type": "user_reference",
+                    "summary": "Damian Myerscough",
+                    "self": "https://api.pagerduty.com/users/PT23IWX",
+                    "html_url": "https://subdomain.pagerduty.com/users/PT23IWX"
+                },
+                "schedule": {
+                    "id": "PI7DH85",
+                    "type": "schedule_reference",
+                    "summary": "Daily Engineering Rotation",
+                    "self": "https://api.pagerduty.com/schedules/PI7DH85",
+                    "html_url": "https://subdomain.pagerduty.com/schedules/PI7DH85"
+                },
+                "escalation_policy": {
+                    "id": "PT20YPA",
+                    "type": "escalation_policy_reference",
+                    "summary": "Engineering Escalation Policy",
+                    "self": "https://api.pagerduty.com/escalation_policies/PT20YPA",
+                    "html_url": "https://subdomain.pagerduty.com/escalation_policies/PT20YPA"
+                },
+                "escalation_level": 2,
+                "start": "2015-03-06T15:28:51-05:00",
+                "end": "2015-03-07T15:28:51-05:00"
+            }
+        ]
+    }
+    mock_get_user_id.return_value = "PT23IWX"
+
+    pyger = PagerDuty("oauth-token")
+
+    with freeze_time("2015-03-06"):
+        assert pyger.oncall_next() == {
+            "summary": "Daily Engineering Rotation",
+            "start": "Friday, 06 March, 2015",
+            "end": "Saturday, 07 March, 2015"
+        }
+
+    mock_request.assert_called_once_with(endpoint='oncalls', params={'user_ids[]': 'PT23IWX', 'until': '2015-06-04'})
 
 
 @pytest.mark.skip(reason="Test needs to be written")
