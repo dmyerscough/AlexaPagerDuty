@@ -7,7 +7,7 @@ from pagerduty import PagerDuty
 @patch("pagerduty.PagerDuty._request")
 def test_get_user_details(mock_request):
     """
-
+    Test returning the users details
     """
     expected_output = {"name": "Damian Myerscough"}
     mock_request.return_value = {"user": expected_output}
@@ -18,18 +18,31 @@ def test_get_user_details(mock_request):
     mock_request.assert_called_once_with(endpoint='users/me')
 
 
-def test_get_user_id():
+@patch("pagerduty.PagerDuty._get_user_details")
+def test_get_user_id(mock_user_details):
     """
-
+    Test getting the users id
     """
-    pass
+    expected_output = 12345
+
+    mock_user_details.return_value = {"user": "Damian Myerscough", "id": expected_output}
+
+    pyger = PagerDuty("oauth-token")
+    assert pyger._get_user_id() == expected_output
 
 
-def test_whoami():
+@patch("pagerduty.PagerDuty._request")
+def test_whoami(mock_request):
     """
-
+    Test getting the users name
     """
-    pass
+    expected_output = "Damian Myerscough"
+
+    mock_request.return_value = {"user": {"name": expected_output}}
+
+    pyger = PagerDuty("oauth-token")
+    assert pyger.whoami() == expected_output
+    mock_request.assert_called_once_with(endpoint='users/me')
 
 
 def test_team():
