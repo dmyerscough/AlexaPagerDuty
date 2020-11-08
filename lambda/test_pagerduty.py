@@ -84,7 +84,7 @@ def test_teams(mock_user_details, mock_request):
 @patch("pagerduty.PagerDuty._request")
 def test_oncall_next(mock_request, mock_get_user_id):
     """
-
+    Test checking your next on-call schedule
     """
     mock_request.return_value = {
         "oncalls": [
@@ -130,18 +130,37 @@ def test_oncall_next(mock_request, mock_get_user_id):
     mock_request.assert_called_once_with(endpoint='oncalls', params={'user_ids[]': 'PT23IWX', 'until': '2015-06-04'})
 
 
-@pytest.mark.skip(reason="Test needs to be written")
-def test_list_teams():
-    pass
+@patch("pagerduty.PagerDuty._request")
+def test_list_teams(mock_request):
+    """
+
+    """
+    mock_request.return_value = {
+        "teams": [
+            {
+                "id": "PQ9K7I8",
+                "type": "team",
+                "summary": "Engineering",
+                "self": "https://api.pagerduty.com/teams/PQ9K7I8",
+                "html_url": "https://subdomain.pagerduty.com/teams/PQ9K7I8",
+                "name": "Engineering",
+                "description": "All engineering"
+            }
+        ],
+        "limit": 100,
+        "offset": 0,
+        "more": False,
+        "total": "null"
+    }
+
+    pyger = PagerDuty("oauth-token")
+
+    assert pyger.list_teams() == {"Engineering": "PQ9K7I8"}
+    mock_request.assert_called_once_with(endpoint="/teams")
 
 
 @pytest.mark.skip(reason="Test needs to be written")
 def test_triggered_incidents():
-    pass
-
-
-@pytest.mark.skip(reason="Test needs to be written")
-def test_acknowledge_incident():
     pass
 
 
