@@ -159,9 +159,73 @@ def test_list_teams(mock_request):
     mock_request.assert_called_once_with(endpoint="/teams")
 
 
-@pytest.mark.skip(reason="Test needs to be written")
-def test_triggered_incidents():
-    pass
+@patch("pagerduty.PagerDuty._request")
+@patch("pagerduty.PagerDuty._get_user_id")
+def test_triggered_incidents(mock_get_user_id, mock_request):
+    """
+
+    """
+    mock_get_user_id.return_value = "12345"
+    mock_request.return_value = {
+        "incidents": [
+            {
+                "id": "PT4KHLK",
+                "type": "incident",
+                "summary": "[#1234] The server is on fire.",
+                "self": "https://api.pagerduty.com/incidents/PT4KHLK",
+                "html_url": "https://subdomain.pagerduty.com/incidents/PT4KHLK",
+                "incident_number": 1234,
+                "created_at": "2015-10-06T21:30:42Z",
+                "status": "triggered",
+                "title": "The server is on fire.",
+                "incident_key": "baf7cf21b1da41b4b0221008339ff357",
+                "service": {
+                    "id": "PIJ90N7",
+                    "type": "service_reference",
+                    "summary": "My Mail Service",
+                    "self": "https://api.pagerduty.com/services/PIJ90N7",
+                    "html_url": "https://subdomain.pagerduty.com/services/PIJ90N7"
+                },
+                "priority": {
+                    "id": "P53ZZH5",
+                    "type": "priority_reference",
+                    "summary": "P2",
+                    "self": "https://api.pagerduty.com/priorities/P53ZZH5"
+                },
+                "assigned_via": "escalation_policy",
+                "assignments": [],
+                "acknowledgements": [],
+                "last_status_change_at": "2015-10-06T21:38:23Z",
+                "last_status_change_by": {},
+                "first_trigger_log_entry": {},
+                "escalation_policy": {},
+                "teams": [
+                    {
+                        "id": "PQ9K7I8",
+                        "type": "team_reference",
+                        "summary": "Engineering",
+                        "self": "https://api.pagerduty.com/teams/PQ9K7I8",
+                        "html_url": "https://subdomain.pagerduty.com/teams/PQ9K7I8"
+                    }
+                ],
+                "urgency": "high",
+                "conference_bridge": {
+                    "conference_number": "+1-415-555-1212,,,,1234#",
+                    "conference_url": "https://example.com/acb-123"
+                }
+            }
+        ],
+        "limit": 1,
+        "offset": 0,
+        "more": False
+    }
+
+    pyger = PagerDuty("oauth-token")
+
+    assert pyger.triggered_incidents() == {"The server is on fire.": "PT4KHLK"}
+    assert mock_get_user_id.called
+
+    mock_request.assert_called_once_with(endpoint='incidents', params={'statuses[]': 'triggered', 'user_ids[]': '12345'})
 
 
 @pytest.mark.skip(reason="Test needs to be written")
