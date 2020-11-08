@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-import pytest
 from freezegun import freeze_time
 from mock import patch
 from pagerduty import PagerDuty
@@ -228,6 +227,17 @@ def test_triggered_incidents(mock_get_user_id, mock_request):
     mock_request.assert_called_once_with(endpoint='incidents', params={'statuses[]': 'triggered', 'user_ids[]': '12345'})
 
 
-@pytest.mark.skip(reason="Test needs to be written")
-def test_acknowledge_incidents():
-    pass
+@patch("pagerduty.PagerDuty.triggered_incidents")
+@patch("pagerduty.PagerDuty.acknowledge_incident")
+def test_acknowledge_incidents(mock_acknowledge_incident, mock_triggered_incidents):
+    """
+    Test acknowledging all triggered incidents
+    """
+    mock_triggered_incidents.return_value = {"The server is on fire.": "PT4KHLK"}
+
+    pyger = PagerDuty("oauth-token")
+
+    assert pyger.acknowledge_incidents()
+    assert mock_triggered_incidents.called
+
+    mock_acknowledge_incident.assert_called_once_with("PT4KHLK")

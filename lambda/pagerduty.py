@@ -178,7 +178,7 @@ class PagerDuty(object):
         incidents = self.triggered_incidents()
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-            acked = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents.keys()}
+            acked = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents.values()}
 
             for incident in concurrent.futures.as_completed(acked):
                 try:
