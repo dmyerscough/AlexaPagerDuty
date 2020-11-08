@@ -122,8 +122,8 @@ class PagerDuty(object):
             if oncall.get("schedule") and oncall.get("start") and oncall.get("end"):
                 summary = oncall.get("schedule").get("summary")
 
-                oncall_start = datetime.strptime(oncall.get("start"), "%Y-%m-%dT%H:%M:%SZ").strftime("%A, %d %B, %Y")
-                oncall_end = datetime.strptime(oncall.get("end"), "%Y-%m-%dT%H:%M:%SZ").strftime("%A, %d %B, %Y")
+                oncall_start = datetime.strptime(oncall.get("start"), "%Y-%m-%dT%H:%M:%S%z").strftime("%A, %d %B, %Y")
+                oncall_end = datetime.strptime(oncall.get("end"), "%Y-%m-%dT%H:%M:%S%z").strftime("%A, %d %B, %Y")
 
                 return {"summary": summary, "start": oncall_start, "end": oncall_end}
         return {}
@@ -178,7 +178,7 @@ class PagerDuty(object):
         incidents = self.triggered_incidents()
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-            acked = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents.keys()}
+            acked = {executor.submit(self.acknowledge_incident, incident_id): incident_id for incident_id in incidents.values()}
 
             for incident in concurrent.futures.as_completed(acked):
                 try:
