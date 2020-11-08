@@ -132,7 +132,7 @@ def test_oncall_next(mock_request, mock_get_user_id):
 @patch("pagerduty.PagerDuty._request")
 def test_list_teams(mock_request):
     """
-
+    Test listing all teams
     """
     mock_request.return_value = {
         "teams": [
@@ -162,7 +162,7 @@ def test_list_teams(mock_request):
 @patch("pagerduty.PagerDuty._get_user_id")
 def test_triggered_incidents(mock_get_user_id, mock_request):
     """
-
+    Test getting a list of triggered incidents
     """
     mock_get_user_id.return_value = "12345"
     mock_request.return_value = {
