@@ -32,6 +32,8 @@
           "name": "WhenAmIOncallNextIntent",
           "slots": [],
           "samples": [
+            "When am I on-call",
+            "When am I on-call next",
             "When is my next oncall",
             "When am I oncall next",
             "When am I oncall"
@@ -85,5 +87,5 @@
       "types": []
     }
   },
-  "version": "20"
+  "version": "21"
 }

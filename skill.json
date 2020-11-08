@@ -5,9 +5,9 @@
         "en-US": {
           "summary": "PagerDuty integration",
           "examplePhrases": [
-            "Alexa, when am I on call next with PagerDuty?",
-            "Alexa, what teams am I on in PagerDuty?",
-            "Alexa, acknowledge all incidents assigned to me in PagerDuty"
+            "Alexa, ask pager duty when am I on-call next?",
+            "Alexa, ask pager duty what teams am I on?",
+            "Alexa, ask pager duty acknowledge all incidents assigned to me"
           ],
           "keywords": [
             "PagerDuty",
@@ -20,15 +20,14 @@
         }
       },
       "automaticDistribution": {
+        "sourceLocaleForLanguages": [],
         "isActive": false
       },
-      "isAvailableWorldwide": false,
+      "isAvailableWorldwide": true,
       "testingInstructions": "You will need a PagerDuty account.",
       "category": "ORGANIZERS_AND_ASSISTANTS",
-      "distributionMode": "PRIVATE",
-      "distributionCountries": [
-        "US"
-      ]
+      "distributionMode": "PUBLIC",
+      "distributionCountries": []
     },
     "apis": {
       "custom": {
