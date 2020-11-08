@@ -73,8 +73,8 @@
           "name": "ListAllIncidentsIntent",
           "slots": [],
           "samples": [
-            "my incidents",
-            "my alerts",
+            "List my incidents",
+            "List my alerts",
             "What are my open alerts",
             "What are my open incidents",
             "What incidents are assigned to me",
@@ -85,5 +85,5 @@
       "types": []
     }
   },
-  "version": "18"
+  "version": "20"
 }

@@ -166,7 +166,9 @@ class HelpIntentHandler(AbstractRequestHandler):
         intents = [
             "Who am I?",
             "When am I next on-call?",
-            "What teams am I on?"
+            "What teams am I on?",
+            "Acknowledge all alerts",
+            "What are my open alerts?"
         ]
         speak_output = "You can say: " + ", ".join(intents)
 
