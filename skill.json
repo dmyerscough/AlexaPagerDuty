@@ -14,7 +14,7 @@
             "On-call"
           ],
           "name": "PagerDuty",
-          "description": "Manage key areas of your PagerDuty account when you need to, right in the moment. With the PagerDuty Alexa skill, you are never far from discovering your incidents, acknowledging them hands-free, and finding out when you\u0027re next on-call.\n\nThe current features available are learning when you are next on-call and which teams you’re on, listing all of your open incidents, and acknowledging all incidents assigned to you.",
+          "description": "Manage key areas of your PagerDuty account when you need to, right in the moment. With the PagerDuty skill, you are never far from discovering your incidents, acknowledging them hands-free, and finding out when you\u0027re next on-call.\n\nThe current features available are learning when you are next on-call and which teams you’re on, listing all of your open incidents, and acknowledging all incidents assigned to you.",
           "smallIconUri": "file://assets/images/en-US_smallIconUri.png",
           "largeIconUri": "file://assets/images/en-US_largeIconUri.png"
         }

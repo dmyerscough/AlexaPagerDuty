@@ -8,6 +8,7 @@ from ask_sdk_core.dispatch_components import (AbstractExceptionHandler,
 from ask_sdk_core.handler_input import HandlerInput
 from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_model import Response
+from ask_sdk_model.ui import Card
 from exceptions import InvalidResponse
 from pagerduty import PagerDuty
 
@@ -24,6 +25,11 @@ class LaunchRequestHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         speak_output = "Welcome to PagerDuty, you can say help for a list of comands"
+
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return handler_input.response_builder.speak(
+                "To start using this skill, please visit the home section of the Alexa app and click on the link to connect with the PagerDuty"
+                ).set_card(Card("LinkAccount")).response
 
         return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
