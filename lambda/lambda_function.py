@@ -16,6 +16,15 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 
+def require_linking(handler_input):
+    """
+    Check to see if the user has authenticated against PagerDuty
+    """
+    return handler_input.response_builder.speak(
+        "To start using this skill, please visit the home section of the Alexa app and click on the link to connect with the Alexa"
+    ).set_card(Card("LinkAccount")).set_should_end_session(True).response
+
+
 class LaunchRequestHandler(AbstractRequestHandler):
     """Handler for Skill Launch."""
     def can_handle(self, handler_input):
@@ -24,12 +33,10 @@ class LaunchRequestHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        speak_output = "Welcome to PagerDuty, you can say help for a list of comands"
+        speak_output = "Welcome to PagerDuty, you can say help for a list of commands"
 
         if handler_input.request_envelope.context.system.user.access_token is None:
-            return handler_input.response_builder.speak(
-                "To start using this skill, please visit the home section of the Alexa app and click on the link to connect with the PagerDuty"
-                ).set_card(Card("LinkAccount")).response
+            return require_linking(handler_input)
 
         return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
@@ -44,6 +51,9 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return require_linking(handler_input)
+
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
 
         try:
@@ -64,6 +74,9 @@ class WhatTeamsAmIOnHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return require_linking(handler_input)
+
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
 
         try:
@@ -96,6 +109,9 @@ class WhenAmIOncallNextHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return require_linking(handler_input)
+
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
 
         try:
@@ -121,6 +137,9 @@ class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return require_linking(handler_input)
+
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
 
         try:
@@ -146,6 +165,9 @@ class ListAllIncidentsIntentHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
+        if handler_input.request_envelope.context.system.user.access_token is None:
+            return require_linking(handler_input)
+
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
 
         try:
@@ -205,7 +227,6 @@ class SessionEndedRequestHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> Response
 
         # Any cleanup logic goes here.
-
         return handler_input.response_builder.response
 
 
