@@ -10,6 +10,7 @@ from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_model import Response
 from exceptions import InvalidResponse
 from pagerduty import PagerDuty
+from utils import auth_required
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -21,9 +22,10 @@ class LaunchRequestHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_request_type("LaunchRequest")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
-        speak_output = "Welcome to PagerDuty, you can say help for a list of comands"
+        speak_output = "Welcome to PagerDuty, you can say help for a list of commands"
 
         return handler_input.response_builder.speak(speak_output).ask(speak_output).response
 
@@ -36,6 +38,7 @@ class WhoAmIIntentHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("WhoAmIIntent")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
@@ -56,6 +59,7 @@ class WhatTeamsAmIOnHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("WhatTeamsAmIOnIntent")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
@@ -88,6 +92,7 @@ class WhenAmIOncallNextHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("WhenAmIOncallNextIntent")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
@@ -113,6 +118,7 @@ class AcknowledgeAllIncidentsIntentHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("AcknowledgeAllIncidentsIntent")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
@@ -138,6 +144,7 @@ class ListAllIncidentsIntentHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> bool
         return ask_utils.is_intent_name("ListAllIncidentsIntent")(handler_input)
 
+    @auth_required
     def handle(self, handler_input):
         # type: (HandlerInput) -> Response
         pyduty = PagerDuty(handler_input.request_envelope.context.system.user.access_token)
@@ -199,7 +206,6 @@ class SessionEndedRequestHandler(AbstractRequestHandler):
         # type: (HandlerInput) -> Response
 
         # Any cleanup logic goes here.
-
         return handler_input.response_builder.response
 
 
